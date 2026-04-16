@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>训练计划生成 - 健身计划生成器</title>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background-color: #0f0f1e;
+            color: #ffffff;
+            line-height: 1.7;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            z-index: -3;
+        }
+        
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('images/制定 AI 编程学习计划_副本2.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            opacity: 0.05;
+            z-index: -2;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 400px;
+            height: 150px;
+            background: #0f0f1e;
+            z-index: -1;
+        }
+        
+        .ambient-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 20%, rgba(244, 180, 26, 0.08) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(244, 180, 26, 0.1), rgba(244, 180, 26, 0.05));
+            color: #f4b41a;
+            border: 2px solid rgba(244, 180, 26, 0.3);
+            padding: 12px 24px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 30px 0;
+        }
+        
+        .back-button:hover {
+            background: linear-gradient(135deg, #f4b41a, #ff8c00);
+            color: #1a1a1a;
+            border-color: #f4b41a;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(244, 180, 26, 0.3);
+        }
+        
+        .back-button::before {
+            content: '←';
+            font-size: 1.2em;
+        }
+        
+        .content {
+            padding: 20px 0 80px;
+        }
+        
+        .header-section {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+        
+        h2 {
+            font-size: 2.7rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #f4b41a 0%, #ff8c00 50%, #4ade80 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: #a0aec0;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .plan-container {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+            border-radius: 24px;
+            padding: 50px;
+            margin-top: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .plan-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #f4b41a, #ff8c00, #4ade80, #3b82f6);
+        }
+        
+        .plan-header {
+            text-align: center;
+            margin-bottom: 45px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .plan-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .plan-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f4b41a, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .plan-description {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+        
+        .workout-days {
+            margin-top: 45px;
+        }
+        
+        .workout-day {
+            background: linear-gradient(135deg, rgba(51, 65, 85, 0.6), rgba(30, 41, 59, 0.8));
+            border-radius: 18px;
+            padding: 35px;
+            margin-bottom: 30px;
+            border-left: 5px solid;
+            border-image: linear-gradient(180deg, #f4b41a, #ff8c00) 1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .workout-day::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(244, 180, 26, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        
+        .workout-day h3 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #f4b41a;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .workout-day h3::before {
+            content: '📅';
+            font-size: 1.3em;
+        }
+        
+        .exercise-list {
+            list-style: none;
+        }
+        
+        .exercise-item {
+            background: linear-gradient(135deg, rgba(71, 85, 105, 0.5), rgba(51, 65, 85, 0.7));
+            border-radius: 12px;
+            padding: 18px 24px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            gap: 15px;
+            flex-wrap: nowrap;
+        }
+        
+        .exercise-name {
+            font-weight: 700;
+            color: #f1f5f9;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .category-icon-img {
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            vertical-align: middle;
+        }
+        
+
+        
+        .exercise-item:hover {
+            transform: translateX(8px);
+            border-color: rgba(244, 180, 26, 0.3);
+            background: linear-gradient(135deg, rgba(71, 85, 105, 0.7), rgba(51, 65, 85, 0.9));
+        }
+        
+
+        
+        .exercise-sets {
+            color: #f4b41a;
+            font-weight: 700;
+            font-size: 1rem;
+            background: linear-gradient(135deg, rgba(244, 180, 26, 0.15), rgba(244, 180, 26, 0.05));
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(244, 180, 26, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 140px;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .exercise-sets::before {
+            content: '📊';
+            min-width: 20px;
+            text-align: center;
+        }
+        
+        .remove-btn {
+            background: linear-gradient(135deg, #f44336, #dc2626);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .remove-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+        
+        .remove-btn::before {
+            content: '✕';
+        }
+        
+        .add-exercise-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #4ade80 0%, #3b82f6 100%);
+            color: #1a1a1a;
+            padding: 18px 40px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 800;
+            border-radius: 50px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-top: 30px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .add-exercise-btn::before {
+            content: '➕';
+            font-size: 1.3em;
+        }
+        
+        .add-exercise-btn:hover {
+            background: linear-gradient(135deg, #ffffff 0%, #4ade80 100%);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(74, 222, 128, 0.4);
+        }
+        
+        .reset-plan-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+            color: white;
+            padding: 18px 40px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 800;
+            border-radius: 50px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-top: 30px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .reset-plan-btn::before {
+            content: '🗑️';
+            font-size: 1.3em;
+        }
+        
+        .reset-plan-btn:hover {
+            background: linear-gradient(135deg, #f44336 0%, #dc2626 100%);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(244, 67, 54, 0.4);
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .modal-content {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+        
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #f44336, #dc2626);
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #f44336;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .modal-message {
+            color: #94a3b8;
+            margin-bottom: 30px;
+            text-align: center;
+            line-height: 1.6;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .modal-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .modal-btn.cancel {
+            background: linear-gradient(135deg, #64748b, #475569);
+            color: white;
+        }
+        
+        .modal-btn.confirm {
+            background: linear-gradient(135deg, #f44336, #dc2626);
+            color: white;
+        }
+        
+        .modal-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tips {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.95));
+            border-radius: 18px;
+            padding: 35px;
+            margin-top: 45px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .tips h3 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #4ade80;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .tips h3::before {
+            content: '💡';
+            font-size: 1.3em;
+        }
+        
+        .tips ul {
+            list-style: none;
+            margin-left: 0;
+            color: #94a3b8;
+        }
+        
+        .tips li {
+            padding: 12px 0;
+            padding-left: 30px;
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .tips li:last-child {
+            border-bottom: none;
+        }
+        
+        .tips li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #4ade80;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .download-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #f4b41a 0%, #ff8c00 100%);
+            color: #1a1a1a;
+            padding: 18px 40px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 800;
+            border-radius: 50px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-top: 40px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .download-button::before {
+            content: '📥';
+            font-size: 1.3em;
+        }
+        
+        .download-button:hover {
+            background: linear-gradient(135deg, #ffffff 0%, #f4b41a 100%);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(244, 180, 26, 0.4);
+        }
+        
+        .button-container {
+            text-align: center;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 768px) {
+            h2 {
+                font-size: 2rem;
+            }
+            
+            .plan-container {
+                padding: 30px 20px;
+            }
+            
+            .workout-day {
+                padding: 25px 20px;
+            }
+            
+            .exercise-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-overlay"></div>
+    <div class="container">
+        <a href="exercises.html?from=plan&split=3" id="backToExercises" class="back-button">返回选择动作</a>
+        
+        <div class="content">
+            <div class="header-section">
+                <h2>你的个性化训练计划</h2>
+                <p class="subtitle">根据你的选择，我们为你生成了以下训练计划。坚持训练，塑造理想身材！</p>
+            </div>
+            
+            <div class="plan-container">
+                <div class="plan-header">
+                    <div class="plan-icon">🏆</div>
+                    <div class="plan-title" id="planTitle">铁锻健身房 - 个性化训练计划</div>
+                </div>
+                
+                <div class="workout-days" id="workoutDays">
+                </div>
+                
+                <div class="tips">
+                    <h3>训练建议</h3>
+                    <ul>
+                        <li>每次训练前进行5-10分钟的热身，训练后进行10-15分钟的拉伸</li>
+                        <li>保持正确的动作姿势，避免受伤</li>
+                        <li>逐渐增加训练重量和强度，不要急于求成</li>
+                        <li>保证充足的睡眠和营养摄入，促进肌肉恢复</li>
+                        <li>训练频率：每周3-5次，根据身体状况调整</li>
+                        <li>组间休息：力量训练休息60-90秒，耐力训练休息30-60秒</li>
+                    </ul>
+                </div>
+                
+                <div class="button-container">
+                    <a href="exercises.html?from=plan&split=3" id="modifyExercises" class="add-exercise-btn">修改动作</a>
+                    <button id="downloadButton" class="download-button">下载训练计划</button>
+                    <button id="resetPlan" class="reset-plan-btn">取消训练计划</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-content">
+            <h3 class="modal-title">确认取消</h3>
+            <p class="modal-message">确定要取消训练计划并重置所有动作吗？此操作不可撤销。</p>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" id="modalCancel">取消</button>
+                <button class="modal-btn confirm" id="modalConfirm">确定</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const exerciseData = {
+            pushup: { name: '俯卧撑', sets: '3组 × 10-15次', category: 'chest' },
+            benchpress: { name: '杠铃卧推', sets: '4组 × 8-12次', category: 'chest' },
+            inclinedumbbell: { name: '上斜哑铃卧推', sets: '3组 × 8-10次', category: 'chest' },
+            dumbbellfly: { name: '哑铃飞鸟', sets: '3组 × 12-15次', category: 'chest' },
+            chestpress: { name: '器械夹胸', sets: '3组 × 12-15次', category: 'chest' },
+            chestdips: { name: '双杠臂屈伸', sets: '3组 × 10-12次', category: 'chest' },
+            rows: { name: '反向划船', sets: '3组 × 10-15次', category: 'back' },
+            pulldown: { name: '高位下拉', sets: '4组 × 8-12次', category: 'back' },
+            pullups: { name: '引体向上', sets: '4组 × 力竭', category: 'back' },
+            barbellrows: { name: '杠铃划船', sets: '4组 × 8-12次', category: 'back' },
+            dumbbellrows: { name: '哑铃单臂划船', sets: '3组 × 10-12次/侧', category: 'back' },
+            machine_rows: { name: '器械划船', sets: '3组 × 12-15次', category: 'back' },
+            shoulderpress: { name: '哑铃肩推', sets: '3组 × 10-12次', category: 'shoulder' },
+            lateralraises: { name: '侧平举', sets: '3组 × 12-15次', category: 'shoulder' },
+            facepulls: { name: '面拉', sets: '3组 × 12-15次', category: 'shoulder' },
+            barbellshoulderpress: { name: '杠铃肩推', sets: '4组 × 8-12次', category: 'shoulder' },
+            frontraises: { name: '前平举', sets: '3组 × 12-15次', category: 'shoulder' },
+            bentlaterals: { name: '俯身侧平举', sets: '3组 × 12-15次', category: 'shoulder' },
+            squat: { name: '徒手深蹲', sets: '3组 × 15-20次', category: 'leg' },
+            barsquat: { name: '杠铃深蹲', sets: '4组 × 8-12次', category: 'leg' },
+            deadlift: { name: '硬拉', sets: '3组 × 6-8次', category: 'leg' },
+            legpress: { name: '腿举', sets: '4组 × 10-12次', category: 'leg' },
+            romaniandeadlift: { name: '罗马尼亚硬拉', sets: '3组 × 8-10次', category: 'leg' },
+            legcurl: { name: '器械腿弯举', sets: '3组 × 12-15次', category: 'leg' },
+            bicepcurls: { name: '哑铃弯举', sets: '3组 × 12-15次', category: 'arm' },
+            dips: { name: '双杠臂屈伸', sets: '3组 × 10-12次', category: 'arm' },
+            barcurls: { name: '杠铃弯举', sets: '4组 × 8-10次', category: 'arm' },
+            hammercurls: { name: '锤式弯举', sets: '3组 × 12-15次', category: 'arm' },
+            triceppushdown: { name: '绳索三头下压', sets: '3组 × 12-15次', category: 'arm' },
+            overheadtricepextension: { name: '哑铃颈后臂屈伸', sets: '3组 × 10-12次', category: 'arm' }
+        };
+        
+        let selectedExercises = JSON.parse(localStorage.getItem('selectedExercises') || '[]');
+        
+        function removeExercise(exerciseId) {
+            selectedExercises = selectedExercises.filter(ex => ex !== exerciseId);
+            localStorage.setItem('selectedExercises', JSON.stringify(selectedExercises));
+            generateWorkoutPlan();
+        }
+        
+        function generateWorkoutPlan() {
+            const workoutDays = document.getElementById('workoutDays');
+            workoutDays.innerHTML = '';
+            
+            // 定义部位图标映射，与动作库一致
+            const categoryIcons = {
+                chest: 'img',  // 胸部 - 使用图片
+                back: 'img',   // 背部 - 使用图片
+                shoulder: 'img', // 肩部 - 使用图片
+                leg: '🦵',      // 腿部 - 使用emoji
+                arm: '💪'       // 手臂 - 使用emoji
+            };
+            
+            // 获取训练类型
+            const splitType = localStorage.getItem('splitType') || '3';
+            
+            if (splitType === '5') {
+                // 五分化训练计划
+                const workoutDaysList = [
+                    {
+                        title: '胸部训练日',
+                        exercises: selectedExercises.filter(ex => {
+                            const data = exerciseData[ex];
+                            return data && data.category === 'chest';
+                        })
+                    },
+                    {
+                        title: '背部训练日',
+                        exercises: selectedExercises.filter(ex => {
+                            const data = exerciseData[ex];
+                            return data && data.category === 'back';
+                        })
+                    },
+                    {
+                        title: '肩部训练日',
+                        exercises: selectedExercises.filter(ex => {
+                            const data = exerciseData[ex];
+                            return data && data.category === 'shoulder';
+                        })
+                    },
+                    {
+                        title: '手臂训练日',
+                        exercises: selectedExercises.filter(ex => {
+                            const data = exerciseData[ex];
+                            return data && data.category === 'arm';
+                        })
+                    },
+                    {
+                        title: '腿部训练日',
+                        exercises: selectedExercises.filter(ex => {
+                            const data = exerciseData[ex];
+                            return data && data.category === 'leg';
+                        })
+                    }
+                ];
+                
+                workoutDaysList.forEach(day => {
+                    if (day.exercises.length > 0) {
+                        const dayElement = document.createElement('div');
+                        dayElement.className = 'workout-day';
+                        
+                        const dayTitle = document.createElement('h3');
+                        dayTitle.textContent = day.title;
+                        dayElement.appendChild(dayTitle);
+                        
+                        const exerciseList = document.createElement('ul');
+                        exerciseList.className = 'exercise-list';
+                        
+                        day.exercises.forEach(ex => {
+                            const data = exerciseData[ex];
+                            if (data) {
+                                const exerciseItem = document.createElement('li');
+                                exerciseItem.className = 'exercise-item';
+                                
+                                const exerciseName = document.createElement('span');
+                                exerciseName.className = 'exercise-name';
+                                
+                                // 添加部位图标
+                                if (data.category === 'chest' || data.category === 'back' || data.category === 'shoulder') {
+                                    const iconSpan = document.createElement('span');
+                                    iconSpan.className = 'category-icon-img';
+                                    iconSpan.style.minWidth = '24px';
+                                    iconSpan.style.textAlign = 'center';
+                                    if (data.category === 'chest') {
+                                        iconSpan.style.backgroundImage = "url('胸部训练图标.png')";
+                                    } else if (data.category === 'back') {
+                                        iconSpan.style.backgroundImage = "url('背部训练图标.png')";
+                                    } else if (data.category === 'shoulder') {
+                                        iconSpan.style.backgroundImage = "url('肩部训练图标.png')";
+                                    }
+                                    exerciseName.appendChild(iconSpan);
+                                } else {
+                                    const iconSpan = document.createElement('span');
+                                    iconSpan.style.minWidth = '20px';
+                                    iconSpan.style.textAlign = 'center';
+                                    iconSpan.textContent = categoryIcons[data.category] || '💪';
+                                    exerciseName.appendChild(iconSpan);
+                                }
+                                
+                                // 添加动作名称
+                                const nameSpan = document.createElement('span');
+                                nameSpan.textContent = data.name;
+                                exerciseName.appendChild(nameSpan);
+                                
+                                const exerciseSets = document.createElement('span');
+                                exerciseSets.className = 'exercise-sets';
+                                exerciseSets.textContent = data.sets;
+                                
+                                const removeBtn = document.createElement('button');
+                                removeBtn.className = 'remove-btn';
+                                removeBtn.textContent = '取消';
+                                removeBtn.addEventListener('click', (e) => {
+                                    e.stopPropagation();
+                                    removeExercise(ex);
+                                });
+                                
+                                exerciseItem.appendChild(exerciseName);
+                                exerciseItem.appendChild(exerciseSets);
+                                exerciseItem.appendChild(removeBtn);
+                                exerciseList.appendChild(exerciseItem);
+                            }
+                        });
+                        
+                        dayElement.appendChild(exerciseList);
+                        workoutDays.appendChild(dayElement);
+                    }
+                });
+            } else {
+                // 三分化训练计划
+                // 定义二头和三头动作
+                const bicepExercises = ['bicepcurls', 'barcurls', 'hammercurls'];
+                const tricepExercises = ['dips', 'triceppushdown', 'overheadtricepextension'];
+                
+                const pushDay = {
+                    title: '推类训练日',
+                    exercises: selectedExercises.filter(ex => {
+                        const data = exerciseData[ex];
+                        return data && (data.category === 'chest' || data.category === 'shoulder' || tricepExercises.includes(ex));
+                    })
+                };
+                
+                const pullDay = {
+                    title: '拉类训练日',
+                    exercises: selectedExercises.filter(ex => {
+                        const data = exerciseData[ex];
+                        return data && (data.category === 'back' || bicepExercises.includes(ex));
+                    })
+                };
+                
+                const legDay = {
+                    title: '腿部训练日',
+                    exercises: selectedExercises.filter(ex => {
+                        const data = exerciseData[ex];
+                        return data && data.category === 'leg';
+                    })
+                };
+                
+                [pushDay, pullDay, legDay].forEach(day => {
+                    if (day.exercises.length > 0) {
+                        const dayElement = document.createElement('div');
+                        dayElement.className = 'workout-day';
+                        
+                        const dayTitle = document.createElement('h3');
+                        dayTitle.textContent = day.title;
+                        dayElement.appendChild(dayTitle);
+                        
+                        const exerciseList = document.createElement('ul');
+                        exerciseList.className = 'exercise-list';
+                        
+                        day.exercises.forEach(ex => {
+                            const data = exerciseData[ex];
+                            if (data) {
+                                const exerciseItem = document.createElement('li');
+                                exerciseItem.className = 'exercise-item';
+                                
+                                const exerciseName = document.createElement('span');
+                                exerciseName.className = 'exercise-name';
+                                
+                                // 添加部位图标
+                                if (data.category === 'chest' || data.category === 'back' || data.category === 'shoulder') {
+                                    const iconSpan = document.createElement('span');
+                                    iconSpan.className = 'category-icon-img';
+                                    iconSpan.style.minWidth = '24px';
+                                    iconSpan.style.textAlign = 'center';
+                                    if (data.category === 'chest') {
+                                        iconSpan.style.backgroundImage = "url('胸部训练图标.png')";
+                                    } else if (data.category === 'back') {
+                                        iconSpan.style.backgroundImage = "url('背部训练图标.png')";
+                                    } else if (data.category === 'shoulder') {
+                                        iconSpan.style.backgroundImage = "url('肩部训练图标.png')";
+                                    }
+                                    exerciseName.appendChild(iconSpan);
+                                } else {
+                                    const iconSpan = document.createElement('span');
+                                    iconSpan.style.minWidth = '20px';
+                                    iconSpan.style.textAlign = 'center';
+                                    iconSpan.textContent = categoryIcons[data.category] || '💪';
+                                    exerciseName.appendChild(iconSpan);
+                                }
+                                
+                                // 添加动作名称
+                                const nameSpan = document.createElement('span');
+                                nameSpan.textContent = data.name;
+                                exerciseName.appendChild(nameSpan);
+                                
+                                const exerciseSets = document.createElement('span');
+                                exerciseSets.className = 'exercise-sets';
+                                exerciseSets.textContent = data.sets;
+                                
+                                const removeBtn = document.createElement('button');
+                                removeBtn.className = 'remove-btn';
+                                removeBtn.textContent = '取消';
+                                removeBtn.addEventListener('click', (e) => {
+                                    e.stopPropagation();
+                                    removeExercise(ex);
+                                });
+                                
+                                exerciseItem.appendChild(exerciseName);
+                                exerciseItem.appendChild(exerciseSets);
+                                exerciseItem.appendChild(removeBtn);
+                                exerciseList.appendChild(exerciseItem);
+                            }
+                        });
+                        
+                        dayElement.appendChild(exerciseList);
+                        workoutDays.appendChild(dayElement);
+                    }
+                });
+            }
+        }
+        
+        const confirmModal = document.getElementById('confirmModal');
+        const modalCancel = document.getElementById('modalCancel');
+        const modalConfirm = document.getElementById('modalConfirm');
+        
+        function showConfirmModal() {
+            confirmModal.style.display = 'flex';
+        }
+        
+        function hideConfirmModal() {
+            confirmModal.style.display = 'none';
+        }
+        
+        modalCancel.addEventListener('click', hideConfirmModal);
+        
+        modalConfirm.addEventListener('click', function() {
+            localStorage.removeItem('selectedExercises');
+            window.location.href = 'exercises.html';
+        });
+        
+        document.getElementById('resetPlan').addEventListener('click', showConfirmModal);
+        
+        // 确保每次页面加载时都重新获取最新数据
+        function loadWorkoutPlan() {
+            // 重新从localStorage获取最新的选择动作
+            selectedExercises = JSON.parse(localStorage.getItem('selectedExercises') || '[]');
+            generateWorkoutPlan();
+            
+            // 更新标题根据训练类型
+            updatePlanTitle();
+        }
+        
+        // 更新计划标题
+        function updatePlanTitle() {
+            const splitType = localStorage.getItem('splitType') || '3';
+            const planTitle = document.getElementById('planTitle');
+            if (planTitle) {
+                if (splitType === '5') {
+                    planTitle.textContent = '五分化训练计划';
+                } else {
+                    planTitle.textContent = '三分化训练计划';
+                }
+            }
+        }
+        
+        // 更新链接中的split参数
+        function updateLinks() {
+            const splitType = localStorage.getItem('splitType') || '3';
+            const backLink = document.getElementById('backToExercises');
+            const modifyLink = document.getElementById('modifyExercises');
+            
+            if (backLink) {
+                backLink.href = `exercises.html?from=plan&split=${splitType}`;
+            }
+            
+            if (modifyLink) {
+                modifyLink.href = `exercises.html?from=plan&split=${splitType}`;
+            }
+        }
+        
+        // 页面加载时执行
+        window.onload = function() {
+            updateLinks();
+            loadWorkoutPlan();
+        };
+        
+        // 监听页面可见性变化，确保从其他页面返回时也能更新
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                updateLinks();
+                loadWorkoutPlan();
+                updatePlanTitle();
+            }
+        });
+
+        // 下载训练计划为图片
+        document.getElementById('downloadButton').addEventListener('click', function() {
+            // 创建一个包含训练计划的临时容器，使用类似于参考图片的样式
+            const planContainer = document.createElement('div');
+            planContainer.style.width = '800px';
+            planContainer.style.background = 'linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%)';
+            planContainer.style.border = '2px solid #dee2e6';
+            planContainer.style.borderRadius = '15px';
+            planContainer.style.padding = '30px';
+            planContainer.style.margin = '0 auto';
+            planContainer.style.fontFamily = 'Arial, sans-serif';
+            planContainer.style.color = '#343a40';
+            planContainer.style.position = 'absolute';
+            planContainer.style.top = '-9999px';
+            planContainer.style.left = '-9999px';
+            planContainer.style.zIndex = '9999';
+
+            // 添加标题
+            const splitType = localStorage.getItem('splitType') || '3';
+            const title = document.createElement('h1');
+            title.style.textAlign = 'center';
+            title.style.fontSize = '2rem';
+            title.style.fontWeight = 'bold';
+            title.style.marginBottom = '20px';
+            title.style.color = '#212529';
+            if (splitType === '5') {
+                title.textContent = '五分化训练计划';
+            } else {
+                title.textContent = '三分化训练计划';
+            }
+            planContainer.appendChild(title);
+
+            // 使用上面定义的splitType变量
+
+            if (splitType === '5') {
+                // 五分化训练计划
+                const workoutDaysList = [
+                    {
+                        title: '胸部训练日',
+                        exercises: selectedExercises.filter(ex => {
+                            const data = exerciseData[ex];
+                            return data && data.category === 'chest';
+                        })
+                    },
+                    {
+                        title: '背部训练日',
+                        exercises: selectedExercises.filter(ex => {
+                            const data = exerciseData[ex];
+                            return data && data.category === 'back';
+                        })
+                    },
+                    {
+                        title: '肩部训练日',
+                        exercises: selectedExercises.filter(ex => {
+                            const data = exerciseData[ex];
+                            return data && data.category === 'shoulder';
+                        })
+                    },
+                    {
+                        title: '手臂训练日',
+                        exercises: selectedExercises.filter(ex => {
+                            const data = exerciseData[ex];
+                            return data && data.category === 'arm';
+                        })
+                    },
+                    {
+                        title: '腿部训练日',
+                        exercises: selectedExercises.filter(ex => {
+                            const data = exerciseData[ex];
+                            return data && data.category === 'leg';
+                        })
+                    }
+                ];
+
+                workoutDaysList.forEach(day => {
+                    if (day.exercises.length > 0) {
+                        const daySection = document.createElement('div');
+                        daySection.style.marginBottom = '30px';
+                        daySection.style.border = '1px solid #dee2e6';
+                        daySection.style.borderRadius = '10px';
+                        daySection.style.padding = '20px';
+                        daySection.style.background = '#ffffff';
+
+                        const dayTitle = document.createElement('h2');
+                        dayTitle.style.fontSize = '1.5rem';
+                        dayTitle.style.fontWeight = 'bold';
+                        dayTitle.style.marginBottom = '15px';
+                        dayTitle.style.color = '#495057';
+                        dayTitle.textContent = day.title;
+                        daySection.appendChild(dayTitle);
+
+                        const exerciseList = document.createElement('ul');
+                        exerciseList.style.listStyle = 'none';
+                        exerciseList.style.padding = '0';
+
+                        day.exercises.forEach(ex => {
+                            const data = exerciseData[ex];
+                            if (data) {
+                                const exerciseItem = document.createElement('li');
+                                exerciseItem.style.padding = '10px';
+                                exerciseItem.style.borderBottom = '1px solid #e9ecef';
+                                exerciseItem.style.display = 'flex';
+                                exerciseItem.style.justifyContent = 'space-between';
+                                exerciseItem.style.alignItems = 'center';
+
+                                const exerciseName = document.createElement('span');
+                                exerciseName.style.fontWeight = '500';
+                                exerciseName.textContent = data.name;
+
+                                const exerciseSets = document.createElement('span');
+                                exerciseSets.style.color = '#6c757d';
+                                exerciseSets.style.fontSize = '0.9rem';
+                                exerciseSets.textContent = data.sets;
+
+                                exerciseItem.appendChild(exerciseName);
+                                exerciseItem.appendChild(exerciseSets);
+                                exerciseList.appendChild(exerciseItem);
+                            }
+                        });
+
+                        daySection.appendChild(exerciseList);
+                        planContainer.appendChild(daySection);
+                    }
+                });
+            } else {
+                // 三分化训练计划
+                const bicepExercises = ['bicepcurls', 'barcurls', 'hammercurls'];
+                const tricepExercises = ['dips', 'triceppushdown', 'overheadtricepextension'];
+
+                const pushDay = {
+                    title: '推类训练日',
+                    exercises: selectedExercises.filter(ex => {
+                        const data = exerciseData[ex];
+                        return data && (data.category === 'chest' || data.category === 'shoulder' || tricepExercises.includes(ex));
+                    })
+                };
+
+                const pullDay = {
+                    title: '拉类训练日',
+                    exercises: selectedExercises.filter(ex => {
+                        const data = exerciseData[ex];
+                        return data && (data.category === 'back' || bicepExercises.includes(ex));
+                    })
+                };
+
+                const legDay = {
+                    title: '腿部训练日',
+                    exercises: selectedExercises.filter(ex => {
+                        const data = exerciseData[ex];
+                        return data && data.category === 'leg';
+                    })
+                };
+
+                [pushDay, pullDay, legDay].forEach(day => {
+                    if (day.exercises.length > 0) {
+                        const daySection = document.createElement('div');
+                        daySection.style.marginBottom = '30px';
+                        daySection.style.border = '1px solid #dee2e6';
+                        daySection.style.borderRadius = '10px';
+                        daySection.style.padding = '20px';
+                        daySection.style.background = '#ffffff';
+
+                        const dayTitle = document.createElement('h2');
+                        dayTitle.style.fontSize = '1.5rem';
+                        dayTitle.style.fontWeight = 'bold';
+                        dayTitle.style.marginBottom = '15px';
+                        dayTitle.style.color = '#495057';
+                        dayTitle.textContent = day.title;
+                        daySection.appendChild(dayTitle);
+
+                        const exerciseList = document.createElement('ul');
+                        exerciseList.style.listStyle = 'none';
+                        exerciseList.style.padding = '0';
+
+                        day.exercises.forEach(ex => {
+                            const data = exerciseData[ex];
+                            if (data) {
+                                const exerciseItem = document.createElement('li');
+                                exerciseItem.style.padding = '10px';
+                                exerciseItem.style.borderBottom = '1px solid #e9ecef';
+                                exerciseItem.style.display = 'flex';
+                                exerciseItem.style.justifyContent = 'space-between';
+                                exerciseItem.style.alignItems = 'center';
+
+                                const exerciseName = document.createElement('span');
+                                exerciseName.style.fontWeight = '500';
+                                exerciseName.textContent = data.name;
+
+                                const exerciseSets = document.createElement('span');
+                                exerciseSets.style.color = '#6c757d';
+                                exerciseSets.style.fontSize = '0.9rem';
+                                exerciseSets.textContent = data.sets;
+
+                                exerciseItem.appendChild(exerciseName);
+                                exerciseItem.appendChild(exerciseSets);
+                                exerciseList.appendChild(exerciseItem);
+                            }
+                        });
+
+                        daySection.appendChild(exerciseList);
+                        planContainer.appendChild(daySection);
+                    }
+                });
+            }
+
+            // 添加训练建议
+            const tipsSection = document.createElement('div');
+            tipsSection.style.marginTop = '30px';
+            tipsSection.style.border = '1px solid #dee2e6';
+            tipsSection.style.borderRadius = '10px';
+            tipsSection.style.padding = '20px';
+            tipsSection.style.background = '#f8f9fa';
+
+            const tipsTitle = document.createElement('h2');
+            tipsTitle.style.fontSize = '1.3rem';
+            tipsTitle.style.fontWeight = 'bold';
+            tipsTitle.style.marginBottom = '15px';
+            tipsTitle.style.color = '#495057';
+            tipsTitle.textContent = '训练建议';
+            tipsSection.appendChild(tipsTitle);
+
+            const tipsList = document.createElement('ul');
+            tipsList.style.listStyle = 'disc';
+            tipsList.style.paddingLeft = '20px';
+
+            const tips = [
+                '每次训练前进行5-10分钟的热身，训练后进行10-15分钟的拉伸',
+                '保持正确的动作姿势，避免受伤',
+                '逐渐增加训练重量和强度，不要急于求成',
+                '保证充足的睡眠和营养摄入，促进肌肉恢复',
+                '训练频率：每周3-5次，根据身体状况调整',
+                '组间休息：力量训练休息60-90秒，耐力训练休息30-60秒'
+            ];
+
+            tips.forEach(tip => {
+                const tipItem = document.createElement('li');
+                tipItem.style.marginBottom = '8px';
+                tipItem.style.color = '#6c757d';
+                tipItem.textContent = tip;
+                tipsList.appendChild(tipItem);
+            });
+
+            tipsSection.appendChild(tipsList);
+            planContainer.appendChild(tipsSection);
+
+            // 添加到页面
+            document.body.appendChild(planContainer);
+
+            // 使用html2canvas生成图片
+            html2canvas(planContainer, {
+                scale: 2, // 提高图片质量
+                useCORS: true, // 允许跨域图片
+                logging: false
+            }).then(canvas => {
+                // 转换为图片并下载
+                const link = document.createElement('a');
+                link.download = '训练计划.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                // 移除临时容器
+                document.body.removeChild(planContainer);
+            }).catch(error => {
+                console.error('生成图片失败:', error);
+                // 移除临时容器
+                document.body.removeChild(planContainer);
+            });
+        });
+    </script>
+</body>
+</html>

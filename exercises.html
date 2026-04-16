@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>选择训练动作 - 健身计划生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background-color: #0f0f1e;
+            color: #ffffff;
+            line-height: 1.7;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            z-index: -3;
+        }
+        
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('images/制定 AI 编程学习计划_副本2.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            opacity: 0.06;
+            z-index: -2;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 400px;
+            height: 150px;
+            background: #0f0f1e;
+            z-index: -1;
+        }
+        
+        .ambient-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 70%, rgba(74, 222, 128, 0.06) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 30%, rgba(59, 130, 246, 0.06) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(244, 180, 26, 0.1), rgba(244, 180, 26, 0.05));
+            color: #f4b41a;
+            border: 2px solid rgba(244, 180, 26, 0.3);
+            padding: 12px 24px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 30px 0;
+        }
+        
+        .back-button:hover {
+            background: linear-gradient(135deg, #f4b41a, #ff8c00);
+            color: #1a1a1a;
+            border-color: #f4b41a;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(244, 180, 26, 0.3);
+        }
+        
+        .back-button::before {
+            content: '←';
+            font-size: 1.2em;
+        }
+        
+        .content {
+            padding: 20px 0 100px;
+        }
+        
+        .header-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        h2 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #4ade80 0%, #3b82f6 50%, #f4b41a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: #a0aec0;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .filter-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 35px;
+        }
+        
+        .filter-btn {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            color: #e2e8f0;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-btn::before {
+            content: '🎯';
+        }
+        
+        .filter-btn:nth-child(2)::before { content: '🌱'; }
+        .filter-btn:nth-child(3)::before { content: '⚡'; }
+        .filter-btn:nth-child(4)::before { content: '🔥'; }
+        
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: linear-gradient(135deg, #f4b41a, #ff8c00);
+            color: #1a1a1a;
+            border-color: #f4b41a;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(244, 180, 26, 0.3);
+        }
+        
+        .tab-container {
+            margin-bottom: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            color: #e2e8f0;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            padding: 14px 28px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tab-btn::before {
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            vertical-align: middle;
+        }
+        
+        .tab-btn[data-tab="chest"]::before { 
+            content: '';
+            background-image: url('胸部训练图标.png'); 
+        }
+        .tab-btn[data-tab="back"]::before { 
+            content: '';
+            background-image: url('背部训练图标.png'); 
+        }
+        .tab-btn[data-tab="shoulder"]::before { 
+            content: '';
+            background-image: url('肩部训练图标.png'); 
+        }
+        .tab-btn[data-tab="leg"]::before { content: '🦵'; }
+        .tab-btn[data-tab="arm"]::before { content: '💪'; }
+        
+        .tab-btn.active,
+        .tab-btn:hover {
+            background: linear-gradient(135deg, #4ade80 0%, #3b82f6 100%);
+            color: #1a1a1a;
+            border-color: #4ade80;
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(74, 222, 128, 0.3);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+        
+        .exercise-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .exercise-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4ade80, #3b82f6, #f4b41a);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .exercise-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(74, 222, 128, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4),
+                        0 0 50px rgba(74, 222, 128, 0.1);
+        }
+        
+        .exercise-card:hover::before {
+            opacity: 1;
+        }
+        
+        .exercise-card.selected {
+            border-color: #4ade80;
+            box-shadow: 0 0 30px rgba(74, 222, 128, 0.4);
+        }
+        
+        .pushup-image-container {
+            position: relative;
+            width: 100%;
+            height: 140px;
+        }
+        
+        .pushup-gif {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            visibility: hidden;
+        }
+        
+        .pushup-static {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+            visibility: visible;
+        }
+        
+        .exercise-image {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .exercise-content {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            min-height: 180px;
+        }
+        
+        .exercise-description {
+            color: #94a3b8;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            flex: 1;
+            min-height: 60px;
+            max-height: 60px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        
+        .exercise-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #f1f5f9;
+        }
+        
+        .exercise-level {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+        
+        .level-beginner {
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            color: #052e16;
+        }
+        
+        .level-intermediate {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #eff6ff;
+        }
+        
+        .level-advanced {
+            background: linear-gradient(135deg, #f44336, #dc2626);
+            color: #fef2f2;
+        }
+        
+        .exercise-description {
+            color: #94a3b8;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            flex: 1;
+        }
+        
+        .exercise-bottom {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding-top: 8px;
+        }
+        
+        .exercise-sets {
+            color: #f4b41a;
+            font-weight: 700;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 100px;
+        }
+        
+        .exercise-sets::before {
+            content: '📊';
+            min-width: 16px;
+        }
+        
+        .exercise-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .exercise-checkbox input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: #4ade80;
+            cursor: pointer;
+        }
+        
+        .exercise-checkbox label {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .generate-button {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: linear-gradient(135deg, #f4b41a 0%, #ff8c00 100%);
+            color: #1a1a1a;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 15px 40px rgba(244, 180, 26, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 1px;
+            z-index: 999;
+        }
+        
+        .generate-button::before {
+            content: '⚡';
+            font-size: 1.3em;
+        }
+        
+        .generate-button:hover {
+            background: linear-gradient(135deg, #ffffff 0%, #f4b41a 100%);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(244, 180, 26, 0.5);
+        }
+        
+        .generate-button:disabled {
+            background: linear-gradient(135deg, #475569, #334155);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .reset-plan-btn {
+            position: fixed;
+            bottom: 40px;
+            right: 280px;
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 1px;
+            display: none;
+            z-index: 999;
+        }
+        
+        .reset-plan-btn::before {
+            content: '🗑️';
+            font-size: 1.3em;
+        }
+        
+        .reset-plan-btn:hover {
+            background: linear-gradient(135deg, #f44336 0%, #dc2626 100%);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(244, 67, 54, 0.4);
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .modal-content {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+        
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #f44336, #dc2626);
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #f44336;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .modal-message {
+            color: #94a3b8;
+            margin-bottom: 30px;
+            text-align: center;
+            line-height: 1.6;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .modal-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .modal-btn.cancel {
+            background: linear-gradient(135deg, #64748b, #475569);
+            color: white;
+        }
+        
+        .modal-btn.confirm {
+            background: linear-gradient(135deg, #f44336, #dc2626);
+            color: white;
+        }
+        
+        .modal-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            h2 {
+                font-size: 2rem;
+            }
+            
+            .exercise-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 12px;
+            }
+            
+            .generate-button {
+                bottom: 20px;
+                right: 20px;
+                padding: 14px 28px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // 立即清空所有训练动作图片的src，防止GIF在页面加载时播放
+        (function() {
+            const images = document.querySelectorAll('img[src*="训练动作/"]');
+            images.forEach(img => {
+                img.dataset.originalSrc = img.src;
+                img.src = '';
+            });
+        })();
+    </script>
+    <div class="ambient-overlay"></div>
+    <div class="container">
+        <a href="split.html" class="back-button">返回选择训练方案</a>
+        
+        <div class="content">
+            <div class="header-section">
+                <h2>选择训练动作</h2>
+                <p class="subtitle">从以下分类中选择适合你的训练动作，我们将为你生成个性化的训练计划。</p>
+            </div>
+            
+            <div class="filter-container">
+                <button class="filter-btn active" data-filter="all">全部动作</button>
+                <button class="filter-btn" data-filter="beginner">初级</button>
+                <button class="filter-btn" data-filter="intermediate">中级</button>
+                <button class="filter-btn" data-filter="advanced">高级</button>
+            </div>
+            
+            <div class="tab-container">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="chest">胸部训练</button>
+                    <button class="tab-btn" data-tab="back">背部训练</button>
+                    <button class="tab-btn" data-tab="shoulder">肩部训练</button>
+                    <button class="tab-btn" data-tab="leg">腿部训练</button>
+                    <button class="tab-btn" data-tab="arm">手臂训练</button>
+                </div>
+                
+                <!-- 胸部训练 -->
+                <div class="tab-content active" id="chest">
+                    <div class="exercise-grid">
+                        <div class="exercise-card" data-level="beginner" id="pushup-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/俯卧撑.gif" alt="俯卧撑" class="exercise-image pushup-gif" id="pushup-gif">
+                                <img src="训练动作/俯卧撑.gif" alt="俯卧撑" class="exercise-image pushup-static" id="pushup-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">俯卧撑</h4>
+                                <span class="exercise-level level-beginner">🌱 初级</span>
+                                <p class="exercise-description">经典的胸部训练动作，适合初学者，主要锻炼胸大肌、三角肌前束和肱三头肌。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 10-15次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="pushup" name="exercises" value="pushup">
+                                        <label for="pushup">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="intermediate" id="benchpress-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/杠铃卧推.gif" alt="杠铃卧推" class="pushup-gif" id="benchpress-gif">
+                                <img src="训练动作/杠铃卧推.gif" alt="杠铃卧推" class="pushup-static" id="benchpress-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">杠铃卧推</h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">胸部训练的黄金动作，能够有效刺激胸大肌，提高力量和肌肉围度。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">4组 × 8-12次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="benchpress" name="exercises" value="benchpress">
+                                        <label for="benchpress">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="advanced" id="inclinedumbbell-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/上斜哑铃卧推.gif" alt="上斜哑铃卧推" class="pushup-gif" id="inclinedumbbell-gif">
+                                <img src="训练动作/上斜哑铃卧推.gif" alt="上斜哑铃卧推" class="pushup-static" id="inclinedumbbell-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">上斜哑铃卧推</h4>
+                                <span class="exercise-level level-advanced">🔥 高级</span>
+                                <p class="exercise-description">针对胸肌上部的训练动作，能够全面发展胸肌，塑造完美胸型。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 8-10次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="inclinedumbbell" name="exercises" value="inclinedumbbell">
+                                        <label for="inclinedumbbell">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="intermediate" id="dumbbellfly-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/哑铃飞鸟.gif" alt="哑铃飞鸟" class="pushup-gif" id="dumbbellfly-gif">
+                                <img src="训练动作/哑铃飞鸟.gif" alt="哑铃飞鸟" class="pushup-static" id="dumbbellfly-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">哑铃飞鸟</h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">孤立训练胸肌的经典动作，能够有效塑造胸肌线条，增强胸肌分离度。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 12-15次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="dumbbellfly" name="exercises" value="dumbbellfly">
+                                        <label for="dumbbellfly">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="intermediate" id="chestpress-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/器械夹胸.gif" alt="器械夹胸" class="pushup-gif" id="chestpress-gif">
+                                <img src="训练动作/器械夹胸.gif" alt="器械夹胸" class="pushup-static" id="chestpress-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">器械夹胸</h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">使用器械进行的胸部训练动作，能够孤立刺激胸肌，适合塑造胸肌中缝。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 12-15次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="chestpress" name="exercises" value="chestpress">
+                                        <label for="chestpress">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="advanced" id="chestdips-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/双杠臂屈伸.gif" alt="双杠臂屈伸" class="pushup-gif" id="chestdips-gif">
+                                <img src="训练动作/双杠臂屈伸.gif" alt="双杠臂屈伸" class="pushup-static" id="chestdips-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">双杠臂屈伸</h4>
+                                <span class="exercise-level level-advanced">🔥 高级</span>
+                                <p class="exercise-description">侧重胸部的双杠臂屈伸，能够有效刺激胸肌下部和肱三头肌。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 10-12次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="chestdips" name="exercises" value="chestdips">
+                                        <label for="chestdips">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 背部训练 -->
+                <div class="tab-content" id="back">
+                    <div class="exercise-grid">
+                        <div class="exercise-card" data-level="beginner" id="rows-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/反向划船.gif" alt="反向划船" class="pushup-gif" id="rows-gif">
+                                <img src="训练动作/反向划船.gif" alt="反向划船" class="pushup-static" id="rows-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">反向划船</h4>
+                                <span class="exercise-level level-beginner">🌱 初级</span>
+                                <p class="exercise-description">适合初学者的背部训练动作，能够有效锻炼背阔肌和大圆肌。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 10-15次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="rows" name="exercises" value="rows">
+                                        <label for="rows">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="intermediate" id="pulldown-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/高位下拉.gif" alt="高位下拉" class="pushup-gif" id="pulldown-gif">
+                                <img src="训练动作/高位下拉.gif" alt="高位下拉" class="pushup-static" id="pulldown-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">高位下拉</h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">经典的背部训练动作，能够有效拓宽背部，塑造倒三角体型。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">4组 × 8-12次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="pulldown" name="exercises" value="pulldown">
+                                        <label for="pulldown">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="advanced" id="pullups-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/引体向上.gif" alt="引体向上" class="pushup-gif" id="pullups-gif">
+                                <img src="训练动作/引体向上.gif" alt="引体向上" class="pushup-static" id="pullups-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">引体向上</h4>
+                                <span class="exercise-level level-advanced">🔥 高级</span>
+                                <p class="exercise-description">背部训练的黄金动作，能够全面发展背部肌群，提高力量和耐力。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">4组 × 力竭</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="pullups" name="exercises" value="pullups">
+                                        <label for="pullups">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="intermediate" id="barbellrows-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/杠铃划船.gif" alt="杠铃划船" class="pushup-gif" id="barbellrows-gif">
+                                <img src="训练动作/杠铃划船.gif" alt="杠铃划船" class="pushup-static" id="barbellrows-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">杠铃划船</h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">经典的背部力量训练动作，能够有效刺激背阔肌和大圆肌。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">4组 × 8-12次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="barbellrows" name="exercises" value="barbellrows">
+                                        <label for="barbellrows">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="intermediate" id="dumbbellrows-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/哑铃单臂划船.gif" alt="哑铃单臂划船" class="pushup-gif" id="dumbbellrows-gif">
+                                <img src="训练动作/哑铃单臂划船.gif" alt="哑铃单臂划船" class="pushup-static" id="dumbbellrows-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">哑铃单臂划船</h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">单侧背部训练动作，能够有效平衡两侧背部肌肉发展。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 10-12次/侧</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="dumbbellrows" name="exercises" value="dumbbellrows">
+                                        <label for="dumbbellrows">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="beginner" id="machine_rows-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/器械划船.gif" alt="器械划船" class="pushup-gif" id="machine_rows-gif">
+                                <img src="训练动作/器械划船.gif" alt="器械划船" class="pushup-static" id="machine_rows-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">器械划船</h4>
+                                <span class="exercise-level level-beginner">🌱 初级</span>
+                                <p class="exercise-description">使用器械进行的背部训练，能够孤立刺激中背部肌群。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 12-15次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="machine_rows" name="exercises" value="machine_rows">
+                                        <label for="machine_rows">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 肩部训练 -->
+                <div class="tab-content" id="shoulder">
+                    <div class="exercise-grid">
+                        <div class="exercise-card" data-level="intermediate" id="shoulderpress-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/哑铃肩推.gif" alt="哑铃肩推" class="pushup-gif" id="shoulderpress-gif">
+                                <img src="训练动作/哑铃肩推.gif" alt="哑铃肩推" class="pushup-static" id="shoulderpress-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">哑铃肩推</h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">基础的肩部训练动作，能够有效发展三角肌前束和中束。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 10-12次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="shoulderpress" name="exercises" value="shoulderpress">
+                                        <label for="shoulderpress">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="intermediate" id="lateralraises-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/侧平举.gif" alt="侧平举" class="pushup-gif" id="lateralraises-gif">
+                                <img src="训练动作/侧平举.gif" alt="侧平举" class="pushup-static" id="lateralraises-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">侧平举</h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">针对三角肌中束的训练动作，能够有效拓宽肩部，塑造3D肩型。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 12-15次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="lateralraises" name="exercises" value="lateralraises">
+                                        <label for="lateralraises">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="advanced" id="facepulls-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/面拉.gif" alt="面拉" class="pushup-gif" id="facepulls-gif">
+                                <img src="训练动作/面拉.gif" alt="面拉" class="pushup-static" id="facepulls-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">面拉</h4>
+                                <span class="exercise-level level-advanced">🔥 高级</span>
+                                <p class="exercise-description">针对后肩的训练动作，能够平衡肩部肌群，预防受伤。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 12-15次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="facepulls" name="exercises" value="facepulls">
+                                        <label for="facepulls">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="intermediate" id="barbellshoulderpress-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/杠铃肩推.gif" alt="杠铃肩推" class="pushup-gif" id="barbellshoulderpress-gif">
+                                <img src="训练动作/杠铃肩推.gif" alt="杠铃肩推" class="pushup-static" id="barbellshoulderpress-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">杠铃肩推</h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">经典的肩部力量训练动作，能够有效发展三角肌前束和中束。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">4组 × 8-12次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="barbellshoulderpress" name="exercises" value="barbellshoulderpress">
+                                        <label for="barbellshoulderpress">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="intermediate" id="frontraises-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/前平举.gif" alt="前平举" class="pushup-gif" id="frontraises-gif">
+                                <img src="训练动作/前平举.gif" alt="前平举" class="pushup-static" id="frontraises-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">前平举</h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">针对三角肌前束的训练动作，能够有效塑造肩部线条。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 12-15次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="frontraises" name="exercises" value="frontraises">
+                                        <label for="frontraises">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="advanced" id="bentlaterals-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/俯身侧平举.gif" alt="俯身侧平举" class="pushup-gif" id="bentlaterals-gif">
+                                <img src="训练动作/俯身侧平举.gif" alt="俯身侧平举" class="pushup-static" id="bentlaterals-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">俯身侧平举</h4>
+                                <span class="exercise-level level-advanced">🔥 高级</span>
+                                <p class="exercise-description">针对三角肌后束的训练动作，能够平衡肩部肌群发展。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 12-15次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="bentlaterals" name="exercises" value="bentlaterals">
+                                        <label for="bentlaterals">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 腿部训练 -->
+                <div class="tab-content" id="leg">
+                    <div class="exercise-grid">
+                        <div class="exercise-card" data-level="beginner" id="squat-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/徒手深蹲.gif" alt="徒手深蹲" class="pushup-gif" id="squat-gif">
+                                <img src="训练动作/徒手深蹲.gif" alt="徒手深蹲" class="pushup-static" id="squat-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">徒手深蹲</h4>
+                                <span class="exercise-level level-beginner">🌱 初级</span>
+                                <p class="exercise-description">基础的腿部训练动作，能够有效锻炼股四头肌、臀大肌和核心肌群。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 15-20次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="squat" name="exercises" value="squat">
+                                        <label for="squat">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="advanced" id="barsquat-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/杠铃深蹲.gif" alt="杠铃深蹲" class="pushup-gif" id="barsquat-gif">
+                                <img src="训练动作/杠铃深蹲.gif" alt="杠铃深蹲" class="pushup-static" id="barsquat-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">杠铃深蹲</h4>
+                                <span class="exercise-level level-advanced">🔥 高级</span>
+                                <p class="exercise-description">腿部训练的黄金动作，能够全面发展腿部肌群，提高整体力量。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">4组 × 8-12次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="barsquat" name="exercises" value="barsquat">
+                                        <label for="barsquat">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="advanced" id="deadlift-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/硬拉.gif" alt="硬拉" class="pushup-gif" id="deadlift-gif">
+                                <img src="训练动作/硬拉.gif" alt="硬拉" class="pushup-static" id="deadlift-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">硬拉</h4>
+                                <span class="exercise-level level-advanced">🔥 高级</span>
+                                <p class="exercise-description">复合训练动作之王，能够全面发展后链肌群，提高整体力量和爆发力。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 6-8次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="deadlift" name="exercises" value="deadlift">
+                                        <label for="deadlift">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="intermediate" id="legpress-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/腿举.gif" alt="腿举" class="pushup-gif" id="legpress-gif">
+                                <img src="训练动作/腿举.gif" alt="腿举" class="pushup-static" id="legpress-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">腿举</h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">使用器械进行的腿部训练，能够安全地进行大重量训练，刺激腿部肌群。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">4组 × 10-12次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="legpress" name="exercises" value="legpress">
+                                        <label for="legpress">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="intermediate" id="romaniandeadlift-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/罗马尼亚硬拉.gif" alt="罗马尼亚硬拉" class="pushup-gif" id="romaniandeadlift-gif">
+                                <img src="训练动作/罗马尼亚硬拉.gif" alt="罗马尼亚硬拉" class="pushup-static" id="romaniandeadlift-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">罗马尼亚硬拉</h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">针对腘绳肌和臀大肌的训练动作，能够有效发展后链肌群。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 8-10次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="romaniandeadlift" name="exercises" value="romaniandeadlift">
+                                        <label for="romaniandeadlift">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="beginner" id="legcurl-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/器械腿弯举.gif" alt="器械腿弯举" class="pushup-gif" id="legcurl-gif">
+                                <img src="训练动作/器械腿弯举.gif" alt="器械腿弯举" class="pushup-static" id="legcurl-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">器械腿弯举</h4>
+                                <span class="exercise-level level-beginner">🌱 初级</span>
+                                <p class="exercise-description">孤立训练腘绳肌的器械动作，能够有效塑造腿部线条。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 12-15次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="legcurl" name="exercises" value="legcurl">
+                                        <label for="legcurl">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 手臂训练 -->
+                <div class="tab-content" id="arm">
+                    <div class="exercise-grid">
+                        <div class="exercise-card" data-level="beginner" id="bicepcurls-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/哑铃弯举.gif" alt="哑铃弯举" class="pushup-gif" id="bicepcurls-gif">
+                                <img src="训练动作/哑铃弯举.gif" alt="哑铃弯举" class="pushup-static" id="bicepcurls-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">哑铃弯举 <span style="font-size: 0.8rem; color: #f4b41a; float: right;">二头</span></h4>
+                                <span class="exercise-level level-beginner">🌱 初级</span>
+                                <p class="exercise-description">基础的二头肌训练动作，能够有效发展肱二头肌，塑造手臂线条。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 12-15次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="bicepcurls" name="exercises" value="bicepcurls">
+                                        <label for="bicepcurls">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="advanced" id="dips-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/双杠臂屈伸.gif" alt="双杠臂屈伸" class="pushup-gif" id="dips-gif">
+                                <img src="训练动作/双杠臂屈伸.gif" alt="双杠臂屈伸" class="pushup-static" id="dips-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">双杠臂屈伸 <span style="font-size: 0.8rem; color: #4ade80; float: right;">三头</span></h4>
+                                <span class="exercise-level level-advanced">🔥 高级</span>
+                                <p class="exercise-description">针对肱三头肌的训练动作，能够有效发展手臂后侧肌群。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 10-12次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="dips" name="exercises" value="dips">
+                                        <label for="dips">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="beginner" id="barcurls-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/杠铃弯举.gif" alt="杠铃弯举" class="pushup-gif" id="barcurls-gif">
+                                <img src="训练动作/杠铃弯举.gif" alt="杠铃弯举" class="pushup-static" id="barcurls-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">杠铃弯举 <span style="font-size: 0.8rem; color: #f4b41a; float: right;">二头</span></h4>
+                                <span class="exercise-level level-beginner">🌱 初级</span>
+                                <p class="exercise-description">二头肌训练的黄金动作，能够有效提高二头肌力量和围度。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">4组 × 8-10次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="barcurls" name="exercises" value="barcurls">
+                                        <label for="barcurls">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="intermediate" id="hammercurls-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/锤式弯举.gif" alt="锤式弯举" class="pushup-gif" id="hammercurls-gif">
+                                <img src="训练动作/锤式弯举.gif" alt="锤式弯举" class="pushup-static" id="hammercurls-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">锤式弯举 <span style="font-size: 0.8rem; color: #f4b41a; float: right;">二头</span></h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">针对肱桡肌和肱二头肌的训练动作，能够有效塑造手臂整体线条。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 12-15次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="hammercurls" name="exercises" value="hammercurls">
+                                        <label for="hammercurls">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="intermediate" id="triceppushdown-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/绳索三头下压.gif" alt="绳索三头下压" class="pushup-gif" id="triceppushdown-gif">
+                                <img src="训练动作/绳索三头下压.gif" alt="绳索三头下压" class="pushup-static" id="triceppushdown-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">绳索三头下压 <span style="font-size: 0.8rem; color: #4ade80; float: right;">三头</span></h4>
+                                <span class="exercise-level level-intermediate">⚡ 中级</span>
+                                <p class="exercise-description">使用器械进行的三头肌训练，能够孤立刺激肱三头肌。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 12-15次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="triceppushdown" name="exercises" value="triceppushdown">
+                                        <label for="triceppushdown">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-card" data-level="advanced" id="overheadtricepextension-card">
+                            <div class="pushup-image-container">
+                                <img src="训练动作/哑铃颈后臂屈伸.gif" alt="哑铃颈后臂屈伸" class="pushup-gif" id="overheadtricepextension-gif">
+                                <img src="训练动作/哑铃颈后臂屈伸.gif" alt="哑铃颈后臂屈伸" class="pushup-static" id="overheadtricepextension-static">
+                            </div>
+                            <div class="exercise-content">
+                                <h4 class="exercise-title">哑铃颈后臂屈伸 <span style="font-size: 0.8rem; color: #4ade80; float: right;">三头</span></h4>
+                                <span class="exercise-level level-advanced">🔥 高级</span>
+                                <p class="exercise-description">针对肱三头肌长头的训练动作，能够有效发展手臂后侧肌群。</p>
+                                <div class="exercise-bottom">
+                                    <p class="exercise-sets">3组 × 10-12次</p>
+                                    <div class="exercise-checkbox">
+                                        <input type="checkbox" id="overheadtricepextension" name="exercises" value="overheadtricepextension">
+                                        <label for="overheadtricepextension">选择此动作</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <button class="generate-button" id="generatePlan">立即生成计划</button>
+    <button class="reset-plan-btn" id="resetExercisePlan">重置训练计划</button>
+    
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-content">
+            <h3 class="modal-title">确认重置</h3>
+            <p class="modal-message">确定要重置训练计划并清除所有已选动作吗？此操作不可撤销。</p>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" id="modalCancel">取消</button>
+                <button class="modal-btn confirm" id="modalConfirm">确定</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="suggestionModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <h3 class="modal-title" style="color: #f4b41a;">💡 训练建议</h3>
+            <div class="modal-message" id="suggestionMessage" style="text-align: left; max-height: 300px; overflow-y: auto;"></div>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" id="suggestionCancel">返回调整</button>
+                <button class="modal-btn confirm" id="suggestionConfirm" style="background: linear-gradient(135deg, #4ade80, #22c55e);">继续生成</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function getURLParameter(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+        
+        // 首先尝试从URL参数获取splitType
+        const urlSplitType = getURLParameter('split');
+        // 如果URL参数存在，则使用它并更新localStorage
+        if (urlSplitType) {
+            localStorage.setItem('splitType', urlSplitType);
+        }
+        // 从localStorage获取splitType，如果不存在则默认为3
+        const splitType = localStorage.getItem('splitType') || '3';
+        
+        function initExerciseGif(cardId, gifId, staticId, gifPath) {
+            const gifImg = document.getElementById(gifId);
+            const staticImg = document.getElementById(staticId);
+            const card = document.getElementById(cardId);
+            
+            if (!gifImg || !staticImg || !card) return;
+            
+            // 保存GIF路径
+            card.dataset.gifPath = gifPath;
+            
+            // 初始状态：确保GIF完全隐藏
+            gifImg.style.display = 'none';
+            gifImg.style.visibility = 'hidden';
+            staticImg.style.display = 'block';
+            staticImg.style.visibility = 'visible';
+            
+            // 创建临时图片来获取第一帧
+            const tempImg = new Image();
+            tempImg.onload = function() {
+                try {
+                    // 创建canvas捕获第一帧
+                    const canvas = document.createElement('canvas');
+                    canvas.width = tempImg.naturalWidth || 400;
+                    canvas.height = tempImg.naturalHeight || 300;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(tempImg, 0, 0, canvas.width, canvas.height);
+                    
+                    // 设置静态图片为第一帧
+                    staticImg.src = canvas.toDataURL('image/png');
+                } catch (e) {
+                    // 备用方案：直接用GIF
+                    staticImg.src = gifPath;
+                }
+            };
+            tempImg.src = gifPath;
+            
+            // 设置GIF图片源，但保持隐藏
+            gifImg.src = gifPath;
+            
+            // 鼠标事件
+            card.addEventListener('mouseenter', function() {
+                staticImg.style.display = 'none';
+                staticImg.style.visibility = 'hidden';
+                gifImg.style.display = 'block';
+                gifImg.style.visibility = 'visible';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                gifImg.style.display = 'none';
+                gifImg.style.visibility = 'hidden';
+                staticImg.style.display = 'block';
+                staticImg.style.visibility = 'visible';
+            });
+        }
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        document.querySelectorAll('.exercise-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                if (e.target.type === 'checkbox' || e.target.tagName === 'LABEL') {
+                    return;
+                }
+                
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                if (checkbox) {
+                    checkbox.checked = !checkbox.checked;
+                    if (checkbox.checked) {
+                        this.classList.add('selected');
+                    } else {
+                        this.classList.remove('selected');
+                    }
+                    updateResetButtonVisibility();
+                    updateGenerateButtonState();
+                }
+            });
+        });
+        
+        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const card = this.closest('.exercise-card');
+                if (this.checked) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+                updateResetButtonVisibility();
+                updateGenerateButtonState();
+            });
+        });
+        
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                
+                document.querySelectorAll('.exercise-card').forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-level') === filter) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        function getURLParameter(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+        
+        let fromPlan = getURLParameter('from') === 'plan';
+        
+        // 初始化页面状态
+        function updateResetButtonVisibility() {
+            const resetButton = document.getElementById('resetExercisePlan');
+            const selectedCheckboxes = document.querySelectorAll('input[name="exercises"]:checked');
+            
+            if (selectedCheckboxes.length > 0) {
+                resetButton.style.display = 'flex';
+            } else {
+                resetButton.style.display = 'none';
+            }
+        }
+        
+        // 更新生成按钮状态
+        function updateGenerateButtonState() {
+            const generateButton = document.getElementById('generatePlan');
+            const selectedCheckboxes = document.querySelectorAll('input[name="exercises"]:checked');
+            
+            if (selectedCheckboxes.length === 0) {
+                generateButton.disabled = true;
+            } else {
+                generateButton.disabled = false;
+            }
+        }
+        
+        // 获取已选动作的分类统计
+        function getSelectedExercisesStats() {
+            const stats = {
+                total: 0,
+                categories: {
+                    chest: 0,
+                    back: 0,
+                    shoulder: 0,
+                    leg: 0,
+                    arm: 0
+                },
+                levels: {
+                    beginner: 0,
+                    intermediate: 0,
+                    advanced: 0
+                }
+            };
+            
+            const selectedCheckboxes = document.querySelectorAll('input[name="exercises"]:checked');
+            stats.total = selectedCheckboxes.length;
+            
+            selectedCheckboxes.forEach(checkbox => {
+                const card = checkbox.closest('.exercise-card');
+                const tabContent = card.closest('.tab-content');
+                
+                // 统计类别
+                if (tabContent) {
+                    const category = tabContent.id;
+                    if (stats.categories.hasOwnProperty(category)) {
+                        stats.categories[category]++;
+                    }
+                }
+                
+                // 统计难度
+                if (card) {
+                    const level = card.getAttribute('data-level');
+                    if (stats.levels.hasOwnProperty(level)) {
+                        stats.levels[level]++;
+                    }
+                }
+            });
+            
+            return stats;
+        }
+        
+        // 检查类别平衡
+        function checkCategoryBalance(stats) {
+            const categories = Object.values(stats.categories).filter(count => count > 0);
+            if (categories.length < 2) return true; // 只有1个类别，无需检查
+            
+            const max = Math.max(...categories);
+            const min = Math.min(...categories);
+            const ratio = max / min;
+            
+            return ratio <= 3; // 最大/最小不超过3倍视为平衡
+        }
+        
+        // 检查难度合理性
+        function checkLevelBalance(stats) {
+            const total = stats.total;
+            if (total === 0) return true;
+            
+            // 检查是否全部是高级动作
+            if (stats.levels.advanced === total && total > 3) {
+                return false;
+            }
+            
+            // 检查是否全部是初级动作（对于有经验的人来说也可能合理，但给出建议）
+            if (stats.levels.beginner === total && total > 5 && splitType === '5') {
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // 获取提示消息
+        function getSuggestionMessage(stats) {
+            const messages = [];
+            
+            // 1. 检查动作数量是否足够
+            const minExercises = splitType === '3' ? 6 : 8;
+            if (stats.total < minExercises) {
+                messages.push(`当前仅选择了${stats.total}个动作，建议选择至少${minExercises}个动作以获得科学完整的训练计划。`);
+                
+                // 添加三分化和五分化的区别建议
+                if (splitType === '3') {
+                    messages.push('📌 三分化训练特点：每周3练，按推/拉/腿分组，每次训练覆盖多个肌群，时间效率高，恢复充分，适合上班族和初/中级训练者。');
+                } else {
+                    messages.push('📌 五分化训练特点：每周5练，每天专注单一肌群，单部位深度刺激，增肌效果好，但需要更多时间和恢复能力，适合中高级训练者。');
+                }
+            }
+            
+            // 2. 检查类别平衡
+            const isBalanced = checkCategoryBalance(stats);
+            if (!isBalanced) {
+                const categoryNames = {
+                    chest: '胸部',
+                    back: '背部', 
+                    shoulder: '肩部',
+                    leg: '腿部',
+                    arm: '手臂'
+                };
+                const categoryCounts = [];
+                Object.entries(stats.categories).forEach(([key, value]) => {
+                    if (value > 0) {
+                        categoryCounts.push(`${categoryNames[key]}: ${value}个`);
+                    }
+                });
+                messages.push(`⚠️ 训练类别分布不均衡：${categoryCounts.join('，')}。建议各部位动作数量相对均衡，避免某一部位过度训练或训练不足。`);
+            }
+            
+            // 3. 检查难度合理性
+            const isLevelBalanced = checkLevelBalance(stats);
+            if (!isLevelBalanced) {
+                if (stats.levels.advanced === stats.total) {
+                    messages.push('⚠️ 您选择的全部是高级动作，这对关节和恢复能力要求较高。建议搭配一些中级动作，降低受伤风险。');
+                } else if (stats.levels.beginner === stats.total && splitType === '5') {
+                    messages.push('⚠️ 五分化训练建议搭配一些中级动作以获得更好的增肌效果，初级动作可以作为热身或辅助训练。');
+                }
+            }
+            
+            return messages;
+        }
+        
+        function initPage() {
+            const generateButton = document.getElementById('generatePlan');
+            
+            // 重新计算fromPlan的值
+            const currentFromPlan = getURLParameter('from') === 'plan';
+            
+            // 更新页面标题
+            const h2Title = document.querySelector('.header-section h2');
+            if (h2Title) {
+                if (splitType === '3') {
+                    h2Title.textContent = '选择三分化训练动作';
+                } else {
+                    h2Title.textContent = '选择五分化训练动作';
+                }
+            }
+            
+            // 如果是从计划页面进入
+            if (currentFromPlan) {
+                generateButton.textContent = '返回训练计划';
+                generateButton.style.background = 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)';
+                
+                // 加载已选动作并勾选
+                const selectedExercises = JSON.parse(localStorage.getItem('selectedExercises') || '[]');
+                selectedExercises.forEach(exercise => {
+                    const checkbox = document.getElementById(exercise);
+                    if (checkbox) {
+                        checkbox.checked = true;
+                        const card = checkbox.closest('.exercise-card');
+                        if (card) {
+                            card.classList.add('selected');
+                        }
+                    }
+                });
+            } else {
+                // 不是从计划页面进入，恢复默认按钮状态
+                generateButton.textContent = '立即生成计划';
+                generateButton.style.background = 'linear-gradient(135deg, #f4b41a 0%, #ff8c00 100%)';
+            }
+            
+            // 初始化重置按钮可见性和生成按钮状态
+            updateResetButtonVisibility();
+            updateGenerateButtonState();
+        }
+        
+        document.getElementById('generatePlan').addEventListener('click', function() {
+            // 无论是否从计划页面进入，都需要保存修改后的动作
+            const stats = getSelectedExercisesStats();
+            const suggestions = getSuggestionMessage(stats);
+            
+            if (suggestions.length > 0) {
+                showSuggestionModal(suggestions);
+            } else {
+                proceedToGeneratePlan();
+            }
+        });
+        
+        function proceedToGeneratePlan() {
+            const selectedExercises = [];
+            document.querySelectorAll('input[name="exercises"]:checked').forEach(checkbox => {
+                selectedExercises.push(checkbox.value);
+            });
+            
+            localStorage.setItem('selectedExercises', JSON.stringify(selectedExercises));
+            window.location.href = 'plan.html';
+        }
+        
+        const confirmModal = document.getElementById('confirmModal');
+        const modalCancel = document.getElementById('modalCancel');
+        const modalConfirm = document.getElementById('modalConfirm');
+        
+        function showConfirmModal() {
+            confirmModal.style.display = 'flex';
+        }
+        
+        function hideConfirmModal() {
+            confirmModal.style.display = 'none';
+        }
+        
+        modalCancel.addEventListener('click', hideConfirmModal);
+        
+        modalConfirm.addEventListener('click', function() {
+            localStorage.removeItem('selectedExercises');
+            // 跳转到没有from=plan参数的URL
+            window.location.href = 'exercises.html';
+        });
+        
+        document.getElementById('resetExercisePlan').addEventListener('click', showConfirmModal);
+        
+        // 建议模态框
+        const suggestionModal = document.getElementById('suggestionModal');
+        const suggestionCancel = document.getElementById('suggestionCancel');
+        const suggestionConfirm = document.getElementById('suggestionConfirm');
+        const suggestionMessage = document.getElementById('suggestionMessage');
+        
+        function showSuggestionModal(messages) {
+            suggestionMessage.innerHTML = messages.map(msg => `<p style="margin-bottom: 15px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px; border-left: 3px solid #f4b41a;">${msg}</p>`).join('');
+            suggestionModal.style.display = 'flex';
+        }
+        
+        function hideSuggestionModal() {
+            suggestionModal.style.display = 'none';
+        }
+        
+        suggestionCancel.addEventListener('click', hideSuggestionModal);
+        
+        suggestionConfirm.addEventListener('click', function() {
+            hideSuggestionModal();
+            proceedToGeneratePlan();
+        });
+        
+
+        
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                initPage();
+                // 胸部训练
+                initExerciseGif('pushup-card', 'pushup-gif', 'pushup-static', '训练动作/俯卧撑.gif');
+                initExerciseGif('benchpress-card', 'benchpress-gif', 'benchpress-static', '训练动作/杠铃卧推.gif');
+                initExerciseGif('inclinedumbbell-card', 'inclinedumbbell-gif', 'inclinedumbbell-static', '训练动作/上斜哑铃卧推.gif');
+                initExerciseGif('dumbbellfly-card', 'dumbbellfly-gif', 'dumbbellfly-static', '训练动作/哑铃飞鸟.gif');
+                initExerciseGif('chestpress-card', 'chestpress-gif', 'chestpress-static', '训练动作/器械夹胸.gif');
+                initExerciseGif('chestdips-card', 'chestdips-gif', 'chestdips-static', '训练动作/双杠臂屈伸.gif');
+                // 背部训练
+                initExerciseGif('rows-card', 'rows-gif', 'rows-static', '训练动作/反向划船.gif');
+                initExerciseGif('pulldown-card', 'pulldown-gif', 'pulldown-static', '训练动作/高位下拉.gif');
+                initExerciseGif('pullups-card', 'pullups-gif', 'pullups-static', '训练动作/引体向上.gif');
+                initExerciseGif('barbellrows-card', 'barbellrows-gif', 'barbellrows-static', '训练动作/杠铃划船.gif');
+                initExerciseGif('dumbbellrows-card', 'dumbbellrows-gif', 'dumbbellrows-static', '训练动作/哑铃单臂划船.gif');
+                initExerciseGif('machine_rows-card', 'machine_rows-gif', 'machine_rows-static', '训练动作/器械划船.gif');
+                // 肩部训练
+                initExerciseGif('shoulderpress-card', 'shoulderpress-gif', 'shoulderpress-static', '训练动作/哑铃肩推.gif');
+                initExerciseGif('lateralraises-card', 'lateralraises-gif', 'lateralraises-static', '训练动作/侧平举.gif');
+                initExerciseGif('facepulls-card', 'facepulls-gif', 'facepulls-static', '训练动作/面拉.gif');
+                initExerciseGif('barbellshoulderpress-card', 'barbellshoulderpress-gif', 'barbellshoulderpress-static', '训练动作/杠铃肩推.gif');
+                initExerciseGif('frontraises-card', 'frontraises-gif', 'frontraises-static', '训练动作/前平举.gif');
+                initExerciseGif('bentlaterals-card', 'bentlaterals-gif', 'bentlaterals-static', '训练动作/俯身侧平举.gif');
+                // 腿部训练
+                initExerciseGif('squat-card', 'squat-gif', 'squat-static', '训练动作/徒手深蹲.gif');
+                initExerciseGif('barsquat-card', 'barsquat-gif', 'barsquat-static', '训练动作/杠铃深蹲.gif');
+                initExerciseGif('deadlift-card', 'deadlift-gif', 'deadlift-static', '训练动作/硬拉.gif');
+                initExerciseGif('legpress-card', 'legpress-gif', 'legpress-static', '训练动作/腿举.gif');
+                initExerciseGif('romaniandeadlift-card', 'romaniandeadlift-gif', 'romaniandeadlift-static', '训练动作/罗马尼亚硬拉.gif');
+                initExerciseGif('legcurl-card', 'legcurl-gif', 'legcurl-static', '训练动作/器械腿弯举.gif');
+                // 手臂训练
+                initExerciseGif('bicepcurls-card', 'bicepcurls-gif', 'bicepcurls-static', '训练动作/哑铃弯举.gif');
+                initExerciseGif('dips-card', 'dips-gif', 'dips-static', '训练动作/双杠臂屈伸.gif');
+                initExerciseGif('barcurls-card', 'barcurls-gif', 'barcurls-static', '训练动作/杠铃弯举.gif');
+                initExerciseGif('hammercurls-card', 'hammercurls-gif', 'hammercurls-static', '训练动作/锤式弯举.gif');
+                initExerciseGif('triceppushdown-card', 'triceppushdown-gif', 'triceppushdown-static', '训练动作/绳索三头下压.gif');
+                initExerciseGif('overheadtricepextension-card', 'overheadtricepextension-gif', 'overheadtricepextension-static', '训练动作/哑铃颈后臂屈伸.gif');
+            });
+        } else {
+            initPage();
+            // 胸部训练
+            initExerciseGif('pushup-card', 'pushup-gif', 'pushup-static', '训练动作/俯卧撑.gif');
+            initExerciseGif('benchpress-card', 'benchpress-gif', 'benchpress-static', '训练动作/杠铃卧推.gif');
+            initExerciseGif('inclinedumbbell-card', 'inclinedumbbell-gif', 'inclinedumbbell-static', '训练动作/上斜哑铃卧推.gif');
+            initExerciseGif('dumbbellfly-card', 'dumbbellfly-gif', 'dumbbellfly-static', '训练动作/哑铃飞鸟.gif');
+            initExerciseGif('chestpress-card', 'chestpress-gif', 'chestpress-static', '训练动作/器械夹胸.gif');
+            initExerciseGif('chestdips-card', 'chestdips-gif', 'chestdips-static', '训练动作/双杠臂屈伸.gif');
+            // 背部训练
+            initExerciseGif('rows-card', 'rows-gif', 'rows-static', '训练动作/反向划船.gif');
+            initExerciseGif('pulldown-card', 'pulldown-gif', 'pulldown-static', '训练动作/高位下拉.gif');
+            initExerciseGif('pullups-card', 'pullups-gif', 'pullups-static', '训练动作/引体向上.gif');
+            initExerciseGif('barbellrows-card', 'barbellrows-gif', 'barbellrows-static', '训练动作/杠铃划船.gif');
+            initExerciseGif('dumbbellrows-card', 'dumbbellrows-gif', 'dumbbellrows-static', '训练动作/哑铃单臂划船.gif');
+            initExerciseGif('machine_rows-card', 'machine_rows-gif', 'machine_rows-static', '训练动作/器械划船.gif');
+            // 肩部训练
+            initExerciseGif('shoulderpress-card', 'shoulderpress-gif', 'shoulderpress-static', '训练动作/哑铃肩推.gif');
+            initExerciseGif('lateralraises-card', 'lateralraises-gif', 'lateralraises-static', '训练动作/侧平举.gif');
+            initExerciseGif('facepulls-card', 'facepulls-gif', 'facepulls-static', '训练动作/面拉.gif');
+            initExerciseGif('barbellshoulderpress-card', 'barbellshoulderpress-gif', 'barbellshoulderpress-static', '训练动作/杠铃肩推.gif');
+            initExerciseGif('frontraises-card', 'frontraises-gif', 'frontraises-static', '训练动作/前平举.gif');
+            initExerciseGif('bentlaterals-card', 'bentlaterals-gif', 'bentlaterals-static', '训练动作/俯身侧平举.gif');
+            // 腿部训练
+            initExerciseGif('squat-card', 'squat-gif', 'squat-static', '训练动作/徒手深蹲.gif');
+            initExerciseGif('barsquat-card', 'barsquat-gif', 'barsquat-static', '训练动作/杠铃深蹲.gif');
+            initExerciseGif('deadlift-card', 'deadlift-gif', 'deadlift-static', '训练动作/硬拉.gif');
+            initExerciseGif('legpress-card', 'legpress-gif', 'legpress-static', '训练动作/腿举.gif');
+            initExerciseGif('romaniandeadlift-card', 'romaniandeadlift-gif', 'romaniandeadlift-static', '训练动作/罗马尼亚硬拉.gif');
+            initExerciseGif('legcurl-card', 'legcurl-gif', 'legcurl-static', '训练动作/器械腿弯举.gif');
+            // 手臂训练
+            initExerciseGif('bicepcurls-card', 'bicepcurls-gif', 'bicepcurls-static', '训练动作/哑铃弯举.gif');
+            initExerciseGif('dips-card', 'dips-gif', 'dips-static', '训练动作/双杠臂屈伸.gif');
+            initExerciseGif('barcurls-card', 'barcurls-gif', 'barcurls-static', '训练动作/杠铃弯举.gif');
+            initExerciseGif('hammercurls-card', 'hammercurls-gif', 'hammercurls-static', '训练动作/锤式弯举.gif');
+            initExerciseGif('triceppushdown-card', 'triceppushdown-gif', 'triceppushdown-static', '训练动作/绳索三头下压.gif');
+            initExerciseGif('overheadtricepextension-card', 'overheadtricepextension-gif', 'overheadtricepextension-static', '训练动作/哑铃颈后臂屈伸.gif');
+        }
+    </script>
+</body>
+</html>

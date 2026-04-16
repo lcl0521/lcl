@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "*.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "images/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "训练动作/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "*.css",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/",
+      "dest": "/index.html"
+    },
+    {
+      "src": "/exercises",
+      "dest": "/exercises.html"
+    },
+    {
+      "src": "/plan",
+      "dest": "/plan.html"
+    },
+    {
+      "src": "/split",
+      "dest": "/split.html"
+    }
+  ]
+}

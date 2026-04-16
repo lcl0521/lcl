@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健身计划生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .title-line1 {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 0;
+            color: #f4b41a;
+            letter-spacing: 4px;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8), 0 0 20px rgba(244, 180, 26, 0.3);
+        }
+        
+        .title-line2 {
+            font-size: 5.5rem;
+            font-weight: 900;
+            margin-bottom: 30px;
+            letter-spacing: 6px;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            text-transform: uppercase;
+            background: linear-gradient(45deg, #ff0000, #ff6600, #ffcc00, #ff0000);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite;
+            transition: all 0.3s ease;
+            cursor: default;
+            text-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+            -webkit-filter: drop-shadow(0 0 10px rgba(255, 100, 0, 0.5));
+            filter: drop-shadow(0 0 10px rgba(255, 100, 0, 0.5));
+        }
+        
+        .title-line2:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.8));
+        }
+        
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            color: #ffffff;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(45deg, #f4b41a, #ff8c00);
+            color: #1a1a1a;
+            padding: 18px 40px;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 30px rgba(244, 180, 26, 0.4);
+        }
+        
+        .cta-button:hover {
+            background: linear-gradient(45deg, #ffffff, #f4b41a);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(244, 180, 26, 0.6);
+        }
+        
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            background-color: #111;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            right: -10%;
+            bottom: -10%;
+            background-image: url('images/制定 AI 编程学习计划_副本2.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            z-index: 1;
+            filter: blur(10px);
+            transform: scale(1.15);
+        }
+        
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at center, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.9) 100%),
+                linear-gradient(135deg, transparent 0%, transparent 70%, #111 100%);
+            z-index: 2;
+        }
+        
+        .hero .container {
+            position: relative;
+            z-index: 3;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .title-line1 {
+                font-size: 2.5rem;
+            }
+            
+            .title-line2 {
+                font-size: 3.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+                padding: 0 20px;
+            }
+            
+            .cta-button {
+                padding: 15px 30px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <div class="container">
+            <div class="title-line1">锻造你的</div>
+            <div class="title-line2">传奇</div>
+            <p class="subtitle">科学支持的、毫不妥协的训练计划。踏入锻造炉，打造最强大的自己。</p>
+            <a href="split.html" class="cta-button">开始创建计划</a>
+        </div>
+    </div>
+</body>
+</html>

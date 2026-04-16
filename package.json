@@ -1,0 +1,23 @@
+{
+  "name": "fitness-plan-generator",
+  "version": "1.0.0",
+  "description": "个性化健身训练计划生成器",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "build": "echo 'Static site built successfully'",
+    "deploy": "vercel deploy"
+  },
+  "keywords": [
+    "fitness",
+    "workout",
+    "training",
+    "plan",
+    "generator"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "vercel": "^32.4.1"
+  }
+}
